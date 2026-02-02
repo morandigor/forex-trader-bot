@@ -31,7 +31,10 @@ async def run_trading_cycle():
     
     if not candles_15m:
         print("Market data provider failed or returned empty.")
-        await telegram_bot.send_message("Provider de dados falhou: retry/backoff")
+        # Only notify once to avoid spam if still failing
+        last_status = storage.get_market_status()
+        if last_status != "ERROR":
+            await telegram_bot.send_message("⚠️ Falha crítica: Provider de dados não retornou velas. Verifique sua API Key da TwelveData.")
         storage.set_market_status("ERROR")
         return
 

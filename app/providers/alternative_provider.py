@@ -11,17 +11,16 @@ class TwelveDataProvider(MarketDataProvider):
         self.base_url = "https://api.twelvedata.com"
 
     def get_latest_candles(self, symbol: str, interval: str, limit: int = 100) -> List[Dict[str, Any]]:
-        # Map 15m to 15min if needed, but 15m usually works or 15min
-        # TwelveData uses 15min
+        # TwelveData uses 15min and 1h
+        td_interval = interval
         if interval == '15m':
-            interval = '15min'
-        elif interval == '1h':
-            interval = '1h'
-
+            td_interval = '15min'
+        
         url = f"{self.base_url}/time_series"
+        # Ensure symbol is correct for TwelveData (XAU/USD is usually fine, or Gold)
         params = {
             "symbol": symbol,
-            "interval": interval,
+            "interval": td_interval,
             "apikey": self.api_key,
             "outputsize": limit,
             "format": "json"
@@ -29,11 +28,13 @@ class TwelveDataProvider(MarketDataProvider):
         
         try:
             response = requests.get(url, params=params, timeout=10)
-            response.raise_for_status()
-            data = response.json()
+            if response.status_code != 200:
+                print(f"TwelveData Error: {response.status_code} - {response.text}")
+                return []
             
-            if "values" not in data:
-                print(f"Error fetching data from TwelveData: {data}")
+            data = response.json()
+            if data.get("status") == "error":
+                print(f"TwelveData API Error: {data.get('message')}")
                 return []
                 
             candles = []
