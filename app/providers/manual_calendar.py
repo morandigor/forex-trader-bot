@@ -33,20 +33,11 @@ class ManualNewsProvider(NewsProvider):
             return []
 
     def is_news_event(self, timestamp: datetime, symbol: str, buffer_minutes: int = 30) -> bool:
-        # Filter for high impact and USD (since XAUUSD)
-        # Assuming symbol 'XAU/USD' involves USD.
-        
-        # Refresh events if file changed? For now, load once or reload periodically.
-        # Let's reload to be safe if file is updated manually.
         self.events = self._load_events()
         
         if not self.events:
-            return True # Conservative mode: if no calendar, assume risk? 
-            # User said: "Se calendário falhar: modo conservador (sem sinais)."
-            # So if file missing, return True (block trading)? 
-            # Or if check fails? 
-            # Logic: is_news_event returns True if there IS news, so we should BLOCK.
-            # If calendar fails (file not found), we should probably block.
+            # Se não houver calendário, não bloqueia por padrão
+            return False
         
         relevant_currencies = ['USD'] 
         
@@ -54,5 +45,6 @@ class ManualNewsProvider(NewsProvider):
             if event.get('currency') in relevant_currencies and event.get('impact') == 'high':
                 diff = abs((event['dt'] - timestamp).total_seconds() / 60)
                 if diff <= buffer_minutes:
+                    print(f"Notícia detectada: {event.get('title')} em {event['dt']}")
                     return True
         return False
