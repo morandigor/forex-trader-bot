@@ -12,6 +12,14 @@ async def startup_event():
     start_scheduler()
     await telegram_bot.send_message("Serviço online")
 
+@app.get("/")
+def root():
+    return {
+        "bot": "Forex London Breakout",
+        "status": "online",
+        "endpoints": ["/health", "/status"]
+    }
+
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
