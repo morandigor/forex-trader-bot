@@ -1,4 +1,32 @@
-node_modules
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.sqlite3
+
+# Env
+.env
+.venv/
+venv/
+
+# Replit lixo
+.local/
+.replit
+replit.nix
+
+# Mac
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Secrets
+keys.json
+config.json
+credentials.jsonnode_modules
 dist
 .DS_Store
 server/public
